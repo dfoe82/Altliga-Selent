@@ -115,7 +115,7 @@ Ein typischer Weg: zuerst nur Termine → **Spielerliste + Kader** für die Spie
 
 ## 7. Verein und Spieler einrichten
 
-1. **Optionen → Verein:** Name der App, Mannschaftsname, Vereinsfarben, Wappen und optional ein weiteres Logo. Der App-Name erscheint im Kopf, im Browser-Tab, auf dem Home-Bildschirm, in Einladungen und in den Dateinamen der Sicherungen (z. B. `kasse-alte-herren_2026-10-22_14-35.json`).
+1. **Optionen → Verein:** Name der App, Mannschaftsname, Vereinsfarben, Wappen und optional ein weiteres Logo. Ab Werk sind die Farben des Vereinslogos eingestellt: Blau als Hauptfarbe, dazu Weiß und sparsam Rot (Vorlage „Blau · Weiß · Rot“). Wer vorher den alten Standard Blau · Gelb hatte, bekommt beim ersten Start von Version 1.46 automatisch die neuen Farben. Selbst gewählte Farben bleiben unverändert. Der App-Name erscheint im Kopf, im Browser-Tab, auf dem Home-Bildschirm, in Einladungen und in den Dateinamen der Sicherungen (z. B. `kasse-alte-herren_2026-10-22_14-35.json`).
 2. **Optionen → Kassen:** Monatsbeitrag, Betrag pro Getränketag, PayPal.me-Name.
 3. **Optionen → Spieler & Zugänge** (bzw. „Spielerliste“, solange die Zugänge aus sind): Spitznamen oder Kürzel eintragen (einer pro Zeile) → **Hinzufügen & Codes erzeugen**. Bitte **keine vollständigen Namen**.
 4. Optional Rückennummern ergänzen.
@@ -147,6 +147,7 @@ In **Optionen → Sichtbarkeit**:
 
 - **Beträge:** Standard ist „Jeder nur seine eigenen“. Spieler sehen dann nur ihren eigenen Stand, die Beträge der anderen sind auch auf dem Server gesperrt. Mit „Für alle sichtbar“ sehen alle Spieler die kompletten Kassen. Admins sehen immer alles.
 - **Teilnahme-Auswertung:** nur Trainer & Admins oder alle Spieler. Der Zeitraum ist unter **Optionen → Verein** einstellbar: **Kalenderjahr** (Standard) oder **Saison** (Juli bis Juni).
+- **Wer war da? (Anwesenheit nachtragen):** Bei einem vergangenen Training, Spiel oder Event tippen Admins mit dem Recht „Termine“ (also auch der Trainer) im Termin auf **Wer war da?**. Wer zugesagt hat, ist schon angehakt. Wer spontan dazukam, bekommt einen Haken dazu, wer trotz Zusage fehlte, wird abgehakt. Mit **Alle**, **Keiner** und **Nur Zusagen** geht es schneller. Sobald die Anwesenheit eingetragen ist, zählt sie statt der Zusagen – in der Kachel „Deine Teilnahme“ und in der Auswertung (Spalte **Da**, Quote **Teilnahme**). Ohne Nachtrag zählen weiter die Zusagen. Am Termin steht dann „16 waren da“ mit den Namen. Auf der Übersicht erinnert der Kasten **„Wer war da?“** an Trainings und Spiele der letzten zwei Wochen ohne Nachtrag. Ein Nachtrag lässt sich ändern oder über **Nachtrag entfernen** zurücknehmen. In der Ansicht ohne Code ist die Anwesenheit nicht zu sehen.
 - **Öffentlicher Zugang:** Wer die App **ohne Code** öffnet, sieht nur die Termine (Datum, Uhrzeit, Ort) und auf der Übersicht die nächsten Termine – bei Spiel und Training mit dem Umfragestand als Zahl. Keine Namen, keine Beträge, keine Notizen. Den Link ohne Code kannst du z. B. auf der Vereinsseite verlinken.
 
 **Geburtsdaten** trägst du bei den Spielern ein. Das Datum selbst sehen nur Admins mit allen Rechten; alle anderen sehen im Bereich **Team** nur Rückennummer, Spitzname und Alter. Das Alter aktualisiert sich, sobald ein Admin mit allen Rechten die App öffnet.
@@ -205,7 +206,7 @@ Die Höchstzahl stellst du unter **Optionen → Admins → Höchstzahl Admins** 
 
 **E-Mail-Adresse für Admins:** Jede echte Adresse geht (GMX, web.de, Gmail, iCloud …), ein Google-Konto ist nicht nötig. Die Person muss die Mails dorthin lesen können, denn ohne bestätigten Link kommt sie nicht in die Admin-Ansicht. Eine erfundene Adresse funktioniert deshalb nicht. Für ein Amt wie den Kassenwart bietet sich ein eigenes Postfach an (z. B. `kasse.tsvselent@gmx.de`): Konto damit selbst anlegen und bestätigen, dann E-Mail und Passwort weitergeben. Bei einem Wechsel im Amt gibst du die Zugangsdaten weiter und änderst das Passwort.
 
-**Passwort ändern:** Jeder Admin kann sein Passwort selbst ändern – in der gelben Admin-Leiste oben auf **Passwort** tippen, das bisherige und zweimal das neue Passwort (mindestens 8 Zeichen) eingeben. Das neue gilt sofort auf allen Geräten. Wer das Passwort vergessen hat, nutzt beim Anmelden **Passwort vergessen** – der Link geht an die E-Mail-Adresse des Kontos.
+**Passwort ändern:** Jeder Admin kann sein Passwort selbst ändern – in der Admin-Leiste oben auf **Passwort** tippen, das bisherige und zweimal das neue Passwort (mindestens 8 Zeichen) eingeben. Das neue gilt sofort auf allen Geräten. Wer das Passwort vergessen hat, nutzt beim Anmelden **Passwort vergessen** – der Link geht an die E-Mail-Adresse des Kontos.
 
 **Admin ist auch Spieler** (z. B. Kassenwart oder Trainer aus der Mannschaft): Beim Einladen oder später unter **Optionen → Admins → Rechte** bei „Ist auch Spieler“ den Spieler auswählen. Dann ist dieser Admin auf jedem Gerät, auf dem er sich anmeldet, automatisch auch als dieser Spieler unterwegs: eigener Stand, Zahlung melden, abstimmen, eintragen, Umfragen. Mit **Spieleransicht** oben in der Admin-Leiste sieht er die App genau wie seine Mitspieler, über das Schloss geht es zurück in die Admin-Ansicht.
 
