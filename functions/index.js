@@ -34,6 +34,8 @@ function evTitle(e) {
 }
 function when(e) {
   const d = new Date(e.date + 'T12:00:00');
+  if (e.end && e.end > e.date) { const z = new Date(e.end + 'T12:00:00');
+    return `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.–${WD[z.getDay()]} ${z.getDate()}.${z.getMonth() + 1}.${e.time ? ', ab ' + e.time + ' Uhr' : ''}`; }
   return `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.${e.time ? ', ' + e.time + ' Uhr' : ''}${e.meet || e.meetAt ? ' (Treffen' + (e.meet ? ' ' + e.meet : '') + (e.meetAt ? ', ' + e.meetAt : '') + ')' : ''}`;
 }
 const cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
@@ -238,7 +240,7 @@ const playerName = (pl, pid) => (((pl.exists && pl.data().list) || []).find(p =>
 
 /* ---------- Kalender-Abo ---------- */
 const ICS_DUR = { game: 120, training: 90, event: 180 };
-function icsText(events, name, venues = {}) {
+function icsText(events, name, venues = {}, alarm = 0) {
   const esc = t => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   const fold = l => { const out = []; let cur = ''; for (const ch of l) { if (Buffer.byteLength(cur + ch) > 74) { out.push(cur); cur = ' ' + ch; } else cur += ch; } out.push(cur); return out.join('\r\n'); };
   const loc = (d, t) => d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
@@ -252,13 +254,19 @@ function icsText(events, name, venues = {}) {
     const t = /^\d\d:\d\d$/.test(e.time || '') ? e.time : '', tr = e.type === 'training';
     const title = (e.cancel ? 'Abgesagt: ' : '') + evTitle(e) + (tr && !e.cancel ? (e.venue === 'in' ? ' (Halle)' : e.venue === 'alt' ? ' (' + (venues.alt || 'anderer Ort') + ')' : ' (draußen)') : '');
     L.push('BEGIN:VEVENT', 'UID:' + e.id + '@mannschafts-app', 'DTSTAMP:' + stamp);
-    const mt = /^\d\d:\d\d$/.test(e.meet || '') && (!t || e.meet < t) ? e.meet : '';
-    if (t || mt) L.push('DTSTART;TZID=Europe/Berlin:' + loc(e.date, mt || t), 'DTEND;TZID=Europe/Berlin:' + add(e.date, t || mt, ICS_DUR[e.type] || 120));
-    else { const n = new Date(Date.UTC(+e.date.slice(0, 4), +e.date.slice(5, 7) - 1, +e.date.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, ''); L.push('DTSTART;VALUE=DATE:' + e.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + n); }
+    const mt = /^\d\d:\d\d$/.test(e.meet || '') && (!t || e.meet < t) ? e.meet : '', st = mt || t;
+    const ld = e.end && e.end > e.date ? e.end : e.date, et = /^\d\d:\d\d$/.test(e.endTime || '') ? e.endTime : '';
+    if (st) L.push('DTSTART;TZID=Europe/Berlin:' + loc(e.date, st), 'DTEND;TZID=Europe/Berlin:' + (et && (ld > e.date || et > st) ? loc(ld, et) : add(ld, t || st, ICS_DUR[e.type] || 120)));
+    else { const n = new Date(Date.UTC(+ld.slice(0, 4), +ld.slice(5, 7) - 1, +ld.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, ''); L.push('DTSTART;VALUE=DATE:' + e.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + n); }
     L.push('SUMMARY:' + esc(title));
     if (e.place) L.push('LOCATION:' + esc(e.place));
     { const sw = e.type === 'game' && !e.tour ? 'Anpfiff' : 'Beginn'; const dsc = [e.meet || e.meetAt ? 'Treffen' + (e.meet ? ' ' + e.meet : '') + (e.meetAt ? ', ' + e.meetAt : '') : '', e.meet && t ? sw + ' ' + t + ' Uhr' : '', e.note || ''].filter(Boolean).join('\n'); if (dsc) L.push('DESCRIPTION:' + esc(dsc)); }
     if (e.cancel) L.push('STATUS:CANCELLED');
+    else if (alarm) {
+      /* Erinnerung (&a=Minuten): Termine ohne Uhrzeit am Tag selbst bzw. am Vortag um 9 Uhr */
+      const trig = st ? (alarm >= 1440 ? '-P1D' : '-PT' + alarm + 'M') : (alarm >= 1440 ? '-PT15H' : 'PT9H');
+      L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title), 'TRIGGER:' + trig, 'END:VALARM');
+    }
     L.push('END:VEVENT');
   });
   L.push('END:VCALENDAR');
@@ -270,12 +278,16 @@ exports.kalender = fn.https.onRequest(async (req, res) => {
   if (!m.calOn || !m.calToken || t.length < 16 || t !== m.calToken) { res.status(404).send('Kalender nicht gefunden'); return; }
   const ev = await db.doc('team/events').get();
   const from = berlin(Date.now() - 90 * DAY);
-  const list = Object.values((ev.exists && ev.data().map) || {}).filter(e => e && e.id && e.date >= from)
+  const one = String(req.query.e || '');
+  const list = Object.values((ev.exists && ev.data().map) || {}).filter(e => e && e.id && (one ? e.id === one : e.date >= from))
     .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  if (one && !list.length) { res.status(404).send('Termin nicht gefunden'); return; }
+  /* &e=ID: einzelner Termin – das iPhone bietet dann „Zum Kalender hinzufügen“ an */
   res.set('Content-Type', 'text/calendar; charset=utf-8');
-  res.set('Content-Disposition', 'inline; filename="termine.ics"');
-  res.set('Cache-Control', 'public, max-age=900');
-  res.status(200).send(icsText(list, m.appName || 'Mannschaft', m.venues || {}));
+  res.set('Content-Disposition', `inline; filename="${one ? 'termin' : 'termine'}.ics"`);
+  res.set('Cache-Control', one ? 'no-cache' : 'public, max-age=900');
+  const alarm = [30, 60, 120, 1440].includes(+req.query.a) ? +req.query.a : 0;
+  res.status(200).send(icsText(list, m.appName || 'Mannschaft', m.venues || {}, alarm));
 });
 
 /* ---------- Erinnerungen ---------- */
